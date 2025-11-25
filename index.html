@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monks NFT Collection</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f0f0f0;
+            padding: 20px;
+            padding-top: 80px;
+        }
+
+        .header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            padding: 15px 30px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        #connectBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #connectBtn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
+        #connectBtn:disabled {
+            background: #10b981;
+            cursor: default;
+        }
+
+        .container {
+            max-width: 600px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            margin: 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        
+        button:hover:not(:disabled) {
+            background: #45a049;
+        }
+        
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        #status {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            display: none;
+        }
+
+        #status.show {
+            display: block;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+        
+        .warning {
+            background: #fff3cd;
+            color: #856404;
+        }
+        
+        .stats {
+            margin: 20px 0;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-radius: 10px;
+        }
+
+        .stats p {
+            margin: 10px 0;
+            font-size: 16px;
+        }
+
+        .stats strong {
+            font-weight: 600;
+        }
+
+        .stat-number {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .mint-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .mint-buttons button {
+            flex: 1;
+            max-width: 250px;
+        }
+
+        .wallet-info {
+            background: #f3f4f6;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #4b5563;
+        }
+
+        .footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid #e5e7eb;
+            font-size: 14px;
+            color: #6b7280;
+        }
+
+        .footer a {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .header {
+                padding: 10px 15px;
+            }
+
+            .logo {
+                font-size: 18px;
+            }
+
+            #connectBtn {
+                padding: 10px 16px;
+                font-size: 14px;
+            }
+
+            .container {
+                padding: 20px;
+            }
+
+            .mint-buttons {
+                flex-direction: column;
+            }
+
+            .mint-buttons button {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🧘 Monks NFT</div>
+        <button id="connectBtn" onclick="connectWallet()">
+            <span>🦊</span>
+            <span>Connect Wallet</span>
+        </button>
+    </div>
+
+    <div class="container">
+        <h1>🎨 Monks NFT Collection</h1>
+        <p class="subtitle">Exclusive Limited Edition</p>
+        <div id="walletInfo" class="wallet-info" style="display: none;">
+            Connected: <span id="walletAddress"></span>
+        </div>
+        
+        <div class="stats">
+            <p><strong>Price:</strong> 0.005 ETH per NFT</p>
+            <p><strong>Max Supply:</strong> 9 NFTs</p>
+            <p><strong>Max Per Wallet:</strong> 2 NFTs</p>
+            <p><strong>Minted:</strong> <span class="stat-number" id="totalSupply">-</span> / 9</p>
+            <p><strong>Your Mints:</strong> <span class="stat-number" id="userMints">-</span> / 2</p>
+        </div>
+        
+        <div class="mint-buttons">
+            <button id="mint1Btn" onclick="mint(1)" disabled>
+                Mint 1 NFT<br>
+                <small>(0.005 ETH)</small>
+            </button>
+            <button id="mint2Btn" onclick="mint(2)" disabled>
+                Mint 2 NFTs<br>
+                <small>(0.01 ETH)</small>
+            </button>
+        </div>
+        
+        <div id="status"></div>
+
+        <div class="footer">
+            <p>View on <a href="https://testnets.opensea.io" target="_blank">OpenSea Testnet</a></p>
+            <p>Contract: <span id="contractAddress">0xbffc...8B51</span></p>
+        </div>
+    </div>
+    
+    <script>
+        const CONTRACT_ADDRESS = "0xbffc8C66c734d06d49211a2A8cF1D22516588B51";
+        
+        const ABI = [
+            "function mint(uint256 quantity) external payable",
+            "function totalSupply() view returns (uint256)",
+            "function mintedPerWallet(address) view returns (uint256)",
+            "function remainingSupply() view returns (uint256)",
+            "function MAX_SUPPLY() view returns (uint256)",
+            "function MINT_PRICE() view returns (uint256)",
+            "function MAX_PER_WALLET() view returns (uint256)"
+        ];
+        
+        let provider, signer, contract, userAddress;
+
+        window.addEventListener('load', function() {
+            console.log('Page loaded');
+            
+            if (typeof window.ethereum === 'undefined') {
+                console.log('MetaMask NOT detected');
+            } else {
+                console.log('MetaMask detected');
+            }
+
+            if (typeof ethers === 'undefined') {
+                console.log('ethers.js NOT loaded');
+                showStatus('Error: ethers.js library failed to load', 'error');
+            } else {
+                console.log('ethers.js loaded');
+            }
+        });
+        
+        async function connectWallet() {
+            try {
+                console.log('Connect button clicked');
+                
+                if (typeof window.ethereum === 'undefined') {
+                    alert('MetaMask is not installed!\n\nPlease install MetaMask extension from https://metamask.io/');
+                    showStatus('Please install MetaMask and refresh the page', 'error');
+                    window.open('https://metamask.io/download', '_blank');
+                    return;
+                }
+                
+                console.log('Requesting accounts...');
+                showStatus('Opening MetaMask...', 'info');
+                
+                const accounts = await window.ethereum.request({ 
+                    method: 'eth_requestAccounts' 
+                });
+                
+                console.log('Accounts received: ' + accounts.length);
+                
+                if (accounts.length === 0) {
+                    showStatus('No accounts found. Please unlock MetaMask', 'error');
+                    return;
+                }
+                
+                const chainId = await window.ethereum.request({ method: 'eth_chainId' });
+                console.log('Current chain ID: ' + chainId);
+                
+                if (chainId !== '0xaa36a7') {
+                    console.log('Wrong network detected. Attempting to switch...');
+                    showStatus('Switching to Sepolia network...', 'info');
+                    
+                    try {
+                        await window.ethereum.request({
+                            method: 'wallet_switchEthereumChain',
+                            params: [{ chainId: '0xaa36a7' }],
+                        });
+                        console.log('Switched to Sepolia');
+                    } catch (switchError) {
+                        console.error('Switch error:', switchError);
+                        
+                        if (switchError.code === 4902) {
+                            showStatus('Please add Sepolia network to MetaMask manually', 'error');
+                        } else if (switchError.code === 4001) {
+                            showStatus('Network switch rejected. Please switch to Sepolia manually', 'error');
+                        } else {
+                            showStatus('Failed to switch network: ' + switchError.message, 'error');
+                        }
+                        return;
+                    }
+                }
+                
+                console.log('Initializing ethers.js...');
+                provider = new ethers.providers.Web3Provider(window.ethereum);
+                signer = provider.getSigner();
+                contract = new ethers.Contract(CONTRACT_ADDRESS, ABI, signer);
+                userAddress = await signer.getAddress();
+                
+                console.log('Connected address: ' + userAddress);
+                
+                document.getElementById('connectBtn').disabled = true;
+                document.getElementById('connectBtn').innerHTML = '<span>✅</span><span>Connected</span>';
+                document.getElementById('mint1Btn').disabled = false;
+                document.getElementById('mint2Btn').disabled = false;
+                document.getElementById('walletInfo').style.display = 'block';
+                document.getElementById('walletAddress').innerText = 
+                    userAddress.substring(0, 6) + '...' + userAddress.substring(38);
+                
+                showStatus('Wallet Connected Successfully! 🎉', 'success');
+                
+                await updateStats();
+                
+            } catch (error) {
+                console.error('Connection error:', error);
+                
+                let errorMessage = 'Connection failed: ';
+                
+                if (error.code === 4001) {
+                    errorMessage = 'Connection rejected. Please approve the connection in MetaMask.';
+                } else if (error.code === -32002) {
+                    errorMessage = 'Connection request already pending. Please check MetaMask.';
+                } else if (error.message.includes('Already processing')) {
+                    errorMessage = 'MetaMask is already open. Please check your browser for the popup.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showStatus(errorMessage, 'error');
+            }
+        }
+        
+        async function updateStats() {
+            try {
+                console.log('Updating stats...');
+                const totalSupply = await contract.totalSupply();
+                const userMints = await contract.mintedPerWallet(userAddress);
+                
+                document.getElementById('totalSupply').innerText = totalSupply.toString();
+                document.getElementById('userMints').innerText = userMints.toString();
+                
+                console.log('Stats updated - Total: ' + totalSupply + ', User: ' + userMints);
+                
+                if (userMints.toNumber() >= 2) {
+                    document.getElementById('mint1Btn').disabled = true;
+                    document.getElementById('mint2Btn').disabled = true;
+                    showStatus('You have reached the max mints per wallet (2)', 'warning');
+                }
+            } catch (error) {
+                console.error('Error updating stats:', error);
+            }
+        }
+        
+        async function mint(quantity) {
+            try {
+                console.log('Mint ' + quantity + ' initiated');
+                showStatus('Preparing transaction...', 'info');
+                
+                const price = ethers.utils.parseEther((0.005 * quantity).toString());
+                console.log('Price: ' + price.toString() + ' wei');
+                
+                const tx = await contract.mint(quantity, { 
+                    value: price,
+                    gasLimit: 300000
+                });
+                
+                console.log('Transaction sent: ' + tx.hash);
+                showStatus('Minting... Please wait for confirmation ⏳', 'info');
+                
+                document.getElementById('mint1Btn').disabled = true;
+                document.getElementById('mint2Btn').disabled = true;
+                
+                await tx.wait();
+                
+                console.log('Transaction confirmed!');
+                showStatus(`Successfully minted ${quantity} NFT${quantity > 1 ? 's' : ''}! 🎉`, 'success');
+                
+                await updateStats();
+                
+                document.getElementById('mint1Btn').disabled = false;
+                document.getElementById('mint2Btn').disabled = false;
+                
+            } catch (error) {
+                console.error('Minting error:', error);
+                
+                let errorMessage = 'Minting failed: ';
+                
+                if (error.message.includes('Exceeds max per wallet')) {
+                    errorMessage = 'You have already minted the maximum (2) NFTs!';
+                } else if (error.message.includes('Insufficient payment')) {
+                    errorMessage = 'Insufficient payment sent!';
+                } else if (error.message.includes('Max supply exceeded')) {
+                    errorMessage = 'Sold out! All NFTs have been minted.';
+                } else if (error.message.includes('user rejected') || error.code === 4001) {
+                    errorMessage = 'Transaction cancelled.';
+                } else {
+                    errorMessage += error.message;
+                }
+                
+                showStatus(errorMessage, 'error');
+                document.getElementById('mint1Btn').disabled = false;
+                document.getElementById('mint2Btn').disabled = false;
+            }
+        }
+        
+        function showStatus(message, type) {
+            const statusDiv = document.getElementById('status');
+            statusDiv.innerText = message;
+            statusDiv.className = type + ' show';
+        }
+        
+        if (window.ethereum) {
+            window.ethereum.on('accountsChanged', (accounts) => {
+                console.log('Accounts changed');
+                location.reload();
+            });
+            
+            window.ethereum.on('chainChanged', (chainId) => {
+                console.log('Chain changed to: ' + chainId);
+                location.reload();
+            });
+        }
+    </script>
+</body>
+</html>
