@@ -1,0 +1,15 @@
+{
+  "name": "Monks NFT #0",
+  "description": "Part of the Monks NFT Collection - A limited collection of 9 unique NFTs on Ethereum Sepolia testnet.",
+  "image": "ipfs://bafkreif6elcpstpgyaf5whiqnd4qmfcmt6sctnj6b6x4c44a62wy5dkw64/0.jpeg",
+  "attributes": [
+    {
+      "trait_type": "Background",
+      "value": "Blue"
+    },
+    {
+      "trait_type": "Character",
+      "value": "Dragon"
+    }
+  ]
+}
